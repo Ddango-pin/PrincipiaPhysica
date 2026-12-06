@@ -1,94 +1,126 @@
-"""Root Vercel Python Entrypoint untuk Principia Physica (API + fallback statis)."""
+"""Root Vercel Python WSGI Entrypoint untuk Principia Physica."""
 import json
 import mimetypes
 import sys
-from http.server import BaseHTTPRequestHandler
+import traceback
 from pathlib import Path
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fisika import cloud  # noqa: E402
+IMPORT_ERROR = None
+try:
+    from fisika import cloud  # noqa: E402
+except Exception:
+    cloud = None
+    IMPORT_ERROR = traceback.format_exc()
+
+CORS_HEADERS = [
+    ("Access-Control-Allow-Origin", "*"),
+    ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
+    ("Access-Control-Allow-Headers", "Content-Type, Authorization"),
+]
 
 
-class handler(BaseHTTPRequestHandler):
-    def _send_cors(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-        self.send_header("Cache-Control", "no-store")
+def _extract_headers(environ: dict) -> dict[str, str]:
+    hdrs: dict[str, str] = {}
+    for k, v in environ.items():
+        if k.startswith("HTTP_"):
+            name = k[5:].replace("_", "-").title()
+            hdrs[name] = str(v)
+        elif k in ("CONTENT_TYPE", "CONTENT_LENGTH") and v:
+            hdrs[k.replace("_", "-").title()] = str(v)
+    return hdrs
 
-    def _serve_static(self, req_path: str) -> bool:
-        rel = req_path.lstrip("/") or "index.html"
-        target = (STATIC_DIR / rel).resolve()
-        try:
-            target.relative_to(STATIC_DIR.resolve())
-        except ValueError:
-            return False
-        if target.is_dir():
-            target = target / "index.html"
-        if not target.is_file():
-            target = STATIC_DIR / "index.html"
-        if not target.is_file():
-            return False
 
-        ctype, _ = mimetypes.guess_type(str(target))
-        if target.suffix == ".js":
-            ctype = "application/javascript; charset=utf-8"
-        elif target.suffix == ".css":
-            ctype = "text/css; charset=utf-8"
-        elif target.suffix == ".json":
-            ctype = "application/json; charset=utf-8"
-        elif target.suffix == ".html":
-            ctype = "text/html; charset=utf-8"
+def _serve_static(req_path: str):
+    rel = req_path.lstrip("/") or "index.html"
+    target = (STATIC_DIR / rel).resolve()
+    try:
+        target.relative_to(STATIC_DIR.resolve())
+    except ValueError:
+        return None
+    if target.is_dir():
+        target = target / "index.html"
+    if not target.is_file():
+        target = STATIC_DIR / "index.html"
+    if not target.is_file():
+        return None
 
-        raw = target.read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", ctype or "application/octet-stream")
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
-        return True
+    ctype, _ = mimetypes.guess_type(str(target))
+    if target.suffix == ".js":
+        ctype = "application/javascript; charset=utf-8"
+    elif target.suffix == ".css":
+        ctype = "text/css; charset=utf-8"
+    elif target.suffix == ".json":
+        ctype = "application/json; charset=utf-8"
+    elif target.suffix == ".html":
+        ctype = "text/html; charset=utf-8"
 
-    def _dispatch(self, method: str):
-        parsed = urlparse(self.path)
-        if method == "GET" and not parsed.path.startswith("/api/") and parsed.path != "/api":
-            if self._serve_static(parsed.path):
-                return
+    return ctype or "application/octet-stream", target.read_bytes()
 
-        n = int(self.headers.get("Content-Length", "0") or "0")
-        body = self.rfile.read(n) if n > 0 else b""
-        hdrs = {k: v for k, v in self.headers.items()}
-        try:
-            status, payload = cloud.handle_api_request(
-                method=method,
-                path=parsed.path,
-                raw_query=parsed.query,
-                headers=hdrs,
-                body_bytes=body
+
+def application(environ, start_response):
+    method = str(environ.get("REQUEST_METHOD", "GET")).upper()
+    path = str(environ.get("PATH_INFO", "/") or "/")
+    raw_query = str(environ.get("QUERY_STRING", "") or "")
+
+    if method == "OPTIONS":
+        start_response("204 No Content", CORS_HEADERS + [("Content-Length", "0")])
+        return [b""]
+
+    if method == "GET" and not path.startswith("/api/") and path != "/api":
+        static_res = _serve_static(path)
+        if static_res is not None:
+            ctype, raw = static_res
+            start_response(
+                "200 OK",
+                [
+                    ("Content-Type", ctype),
+                    ("Content-Length", str(len(raw))),
+                    ("Access-Control-Allow-Origin", "*"),
+                ],
             )
-        except Exception as exc:
-            status = 500
-            payload = {"error": f"Server error: {exc}"}
+            return [raw]
 
-        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        self._send_cors()
-        self.end_headers()
-        self.wfile.write(raw)
+    if IMPORT_ERROR or cloud is None:
+        raw = json.dumps({"error": "Backend init error", "detail": IMPORT_ERROR}, ensure_ascii=False).encode("utf-8")
+        start_response("500 Internal Server Error", [("Content-Type", "application/json; charset=utf-8"), ("Content-Length", str(len(raw)))] + CORS_HEADERS)
+        return [raw]
 
-    def do_OPTIONS(self):
-        self.send_response(204)
-        self._send_cors()
-        self.end_headers()
+    try:
+        clen = int(environ.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        clen = 0
+    body = environ["wsgi.input"].read(clen) if (clen > 0 and "wsgi.input" in environ) else b""
+    hdrs = _extract_headers(environ)
 
-    def do_GET(self):
-        self._dispatch("GET")
+    try:
+        status_code, payload = cloud.handle_api_request(
+            method=method,
+            path=path,
+            raw_query=raw_query,
+            headers=hdrs,
+            body_bytes=body,
+        )
+    except Exception as exc:
+        status_code = 500
+        payload = {"error": f"Server error: {exc}"}
 
-    def do_POST(self):
-        self._dispatch("POST")
+    reasons = {200: "OK", 201: "Created", 204: "No Content", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 409: "Conflict", 500: "Internal Server Error"}
+    status_line = f"{status_code} {reasons.get(status_code, 'OK')}"
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    start_response(
+        status_line,
+        [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(raw))),
+            ("Cache-Control", "no-store"),
+        ] + CORS_HEADERS,
+    )
+    return [raw]
+
+
+app = application
