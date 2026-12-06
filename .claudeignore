@@ -1,0 +1,31 @@
+# .claudeignore
+# Files auto-excluded from Claude Code context
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database (auto-generated, not part of source)
+data/fisika.db
+data/*.db
+
+# Backup files from cto
+*.bak
+CLAUDE.md.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+*~
+
+# Large JS (use grep instead of opening full files)
+# static/js/app.js
+# static/js/mindmap.js

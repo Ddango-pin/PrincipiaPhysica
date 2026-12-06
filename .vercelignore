@@ -1,0 +1,15 @@
+android/
+build/
+dist/
+__pycache__/
+*.pyc
+*.spec
+*.apk
+build.bat
+launcher.py
+requirements-desktop.txt
+data/*.db
+.claude/
+.github/
+.idea/
+docs/
