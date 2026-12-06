@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Principia Physica</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b101b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Principia Physica">
+<link rel="apple-touch-icon" href="gambar/logo.png">
+<link rel="icon" type="image/png" href="gambar/logo.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/tantangan.css">
+<link rel="stylesheet" href="css/sandbox.css">
+</head>
+<body>
+<!-- Kanvas Animasi Fisika Latar Belakang Memenuhi Layar -->
+<canvas id="cBabLatar" class="kanvas-latar-layar" aria-hidden="true"></canvas>
+<!-- Bilah Atas / Navbar (Full Viewport Width) -->
+<header class="atas">
+  <div class="atas-isi">
+    <div class="nav-kiri">
+      <button class="bulat" id="kembali" aria-label="Kembali ke beranda" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="logo-brand">
+        <span class="logo-simbol">
+          <img src="gambar/logo.png" alt="Principia Physica" class="logo-img">
+        </span>
+        <span class="logo-teks">Principia Physica</span>
+      </div>
+    </div>
+    <h1 id="judulAtas">Principia Physica</h1>
+    <div class="nav-kanan">
+      <nav class="nav-latihan" id="navLatihan" aria-label="Menu belajar"><a href="#sandbox">Sandbox</a><a href="#latihan">Latihan</a><a href="#review">Review</a><a href="#statistik">Statistik</a><a href="#pencapaian">Badges</a><a href="#pencapaian" class="lt-level-pill" id="ltLevelPill" title="Level &amp; Badges">Lv. 1</a><span class="lt-streak" id="ltStreak" title="Streak harian">Streak 0</span></nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Buka menu navigasi" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      <button class="bulat tombol-tema" id="temaToggle" aria-label="Ganti mode tampilan" title="Ganti mode terang atau gelap">
+        <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" style="display:none">
+          <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="pil-tag" id="tagNav">SMAN 24</span>
+    </div>
+  </div>
+</header>
+<div class="wadah">
+
+  <!-- Halaman Beranda -->
+  <main id="beranda" class="masuk">
+    <h2 class="judul-bagian">Pilih Bab Fisika</h2>
+    <p class="sub-bagian">Geser kartu bab dan amati visualisasi matematis yang berjalan dinamis.</p>
+    
+    <div class="panggung-wadah">
+      <div class="panggung-bg-tag-wadah">
+        <span class="panggung-bg-tag" id="panggungBgTag">Simulasi: Kinematika &amp; Proyektil</span>
+      </div>
+      <div class="panggung" id="panggung" role="group" aria-label="Daftar bab"></div>
+    </div>
+    
+    <div class="bawah pil">
+      <button class="bulat" id="sblm" aria-label="Bab sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="info"><strong id="nm"></strong><span id="kl"></span></div>
+      <button class="tombol utama" id="buka">Buka bab</button>
+      <button class="bulat" id="stlh" aria-label="Bab berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="titik" id="titik" aria-hidden="true"></div>
+    <p id="pesan" role="status"></p>
+
+  </main>
+
+
+
+  <!-- Bab Fluida (Mekanika Fluida) -->
+  <section id="fluida" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Fluida:</span>
+      </div>
+      <div class="subbab-nav" id="subbabNavFluida" role="tablist">
+        <button class="subbab-btn aktif" data-sub="hidrostatis" role="tab" aria-selected="true">
+          <span>Hidrostatis &amp; Bejana U</span>
+          <span class="subbab-badge">P = ρ·g·h</span>
+        </button>
+        <button class="subbab-btn" data-sub="pascal" role="tab" aria-selected="false">
+          <span>Hukum Pascal</span>
+          <span class="subbab-badge">F₁/A₁ = F₂/A₂</span>
+        </button>
+        <button class="subbab-btn" data-sub="archimedes" role="tab" aria-selected="false">
+          <span>Hukum Archimedes</span>
+          <span class="subbab-badge">Gaya Apung</span>
+        </button>
+        <button class="subbab-btn" data-sub="kontinuitas" role="tab" aria-selected="false">
+          <span>Persamaan Kontinuitas</span>
+          <span class="subbab-badge">A₁v₁ = A₂v₂</span>
+        </button>
+        <button class="subbab-btn" data-sub="bernoulli" role="tab" aria-selected="false">
+          <span>Asas Bernoulli</span>
+          <span class="subbab-badge">Venturimeter</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="subbabBannerFluida">
+      <div class="subbab-banner-info">
+        <h2 id="sbJudulFluida">Tekanan Hidrostatis &amp; Bejana U</h2>
+        <p id="sbDeskripsiFluida">Tekanan dalam fluida diam akibat berat kolom cair di atasnya dan tekanan atmosfer.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="sbRumusFluida">
+        P = ρ·g·h | P_tot = P₀ + ρ·g·h
+      </div>
+    </div>
+
+    <!-- Mind-map panel for Fluida -->
+    <div class="panel mindmap-panel" id="mindmapFluidaPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Mekanika Fluida</h3>
+          <p class="mindmap-sub">Jelajahi keterkaitan antara Tekanan Hidrostatis, Hukum Pascal, Gaya Apung Archimedes, Kontinuitas Debit, hingga Asas Bernoulli.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomFluida" title="Pusatkan Peta">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapFluida" class="kanvas-mindmap" role="img" aria-label="Peta konsep Fluida"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValFluida">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah ruang hampa &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapFluidaDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="panelKonsepFluida" tabindex="0" aria-label="Penjelasan konsep Fluida"></article>
+        <div id="panelTantangan_fluida"></div>
+
+        <form class="panel" id="paramFluida" style="margin-top:16px" onsubmit="return false">
+          <h2>Kalkulator Parameter</h2>
+          <div id="sliderFluida"></div>
+          <button type="button" class="tombol" id="resetFluida" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Visualisasi Simulasi & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi Simulasi Mekanika Fluida</h2>
+          <canvas id="cFluida" role="img" aria-label="Visualisasi simulasi mekanika fluida"></canvas>
+          <div class="kontrol" style="justify-content: space-between; align-items:center;">
+            <div style="display:flex; gap:8px;">
+              <button class="tombol utama" id="putarFluida">Mulai Aliran</button>
+              <button class="tombol" id="resetSimFluida">Ulangi</button>
+            </div>
+            <span style="font-size: 12px; color: var(--teks-2);" id="statusFluidaSim">Simulasi Fluida Real-time</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="fluidaAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Halaman Bab Kinematika -->
+  <section id="gerak" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Kinematika:</span>
+      </div>
+      <div class="subbab-nav" id="subbabNav" role="tablist">
+        <button class="subbab-btn aktif" data-sub="glbb" role="tab" aria-selected="true">
+          <span>Gerak Lurus (GLBB)</span>
+          <span class="subbab-badge">Horisontal</span>
+        </button>
+        <button class="subbab-btn" data-sub="gjb" role="tab" aria-selected="false">
+          <span>Gerak Jatuh Bebas</span>
+          <span class="subbab-badge">v₀ = 0</span>
+        </button>
+        <button class="subbab-btn" data-sub="gva" role="tab" aria-selected="false">
+          <span>Gerak Vertikal Atas</span>
+          <span class="subbab-badge">v₀ &gt; 0</span>
+        </button>
+        <button class="subbab-btn" data-sub="parabola" role="tab" aria-selected="false">
+          <span>Gerak Parabola</span>
+          <span class="subbab-badge">2 Dimensi</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="subbabBanner">
+      <div class="subbab-banner-info">
+        <h2 id="sbJudul">Gerak Lurus Berubah Beraturan (GLBB)</h2>
+        <p id="sbDeskripsi">Gerak benda pada lintasan lurus dengan percepatan konstan.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="sbRumus">
+        v = v₀ + a·t
+      </div>
+    </div>
+
+    <!-- Peta Konsep (Mindmap) Kinematika -->
+    <div class="panel mindmap-panel" id="mindmapGerakPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Kinematika Gerak</h3>
+          <p class="mindmap-sub">Pelajari bagaimana gerak 1D (GLBB) berevolusi menjadi Gerak Jatuh Bebas dan Gerak Vertikal, lalu menyatu membentuk Gerak Parabola 2D. Klik simpul untuk berganti materi.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomGerak" title="Tampilkan intisari konsep induk">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapGerak" class="kanvas-mindmap" role="img" aria-label="Peta konsep interaktif kinematika gerak"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar tampilan (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValGerak">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil tampilan (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi materi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah ruang hampa &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapGerakDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="panelKonsep" tabindex="0" aria-label="Penjelasan konsep materi">
+          <!-- Diisi dinamis oleh JavaScript sesuai sub-bab aktif -->
+        </article>
+
+        <div id="panelTantangan_gerak"></div>
+
+        <form class="panel" id="param" style="margin-top:16px" onsubmit="return false">
+          <h2>Atur Parameter</h2>
+          <div id="slider"></div>
+          <button type="button" class="tombol" id="reset" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Kanvas Visualisasi, Grafik & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi di Dunia Nyata</h2>
+          <canvas id="cJalan" role="img" aria-label="Simulasi gerak benda di dunia nyata"></canvas>
+          
+          <div class="duagrafik">
+            <div>
+              <canvas id="cV" role="img" aria-label="Grafik fisika 1"></canvas>
+            </div>
+            <div>
+              <canvas id="cX" role="img" aria-label="Grafik fisika 2"></canvas>
+            </div>
+          </div>
+
+          <div class="kontrol">
+            <button class="tombol utama" id="putar">Putar animasi</button>
+            <button class="tombol" id="awal">Dari awal</button>
+            <label>Kecepatan:
+              <select id="kec">
+                <option value="0.5">Lambat (0,5×)</option>
+                <option value="1" selected>Normal (1×)</option>
+                <option value="2">Cepat (2×)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="analogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Halaman Bab Dinamika Gerak -->
+  <section id="dinamika" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Dinamika:</span>
+      </div>
+      <div class="subbab-nav" id="dSubbabNav" role="tablist">
+        <button class="subbab-btn aktif" data-sub="newton1" role="tab" aria-selected="true">
+          <span>Hukum I Newton</span>
+          <span class="subbab-badge">Inersia</span>
+        </button>
+        <button class="subbab-btn" data-sub="newton2" role="tab" aria-selected="false">
+          <span>Hukum II Newton</span>
+          <span class="subbab-badge">F = m·a</span>
+        </button>
+        <button class="subbab-btn" data-sub="newton3" role="tab" aria-selected="false">
+          <span>Hukum III Newton</span>
+          <span class="subbab-badge">Aksi-Reaksi</span>
+        </button>
+        <button class="subbab-btn" data-sub="bidang_miring" role="tab" aria-selected="false">
+          <span>Bidang Miring</span>
+          <span class="subbab-badge">Gesekan</span>
+        </button>
+        <button class="subbab-btn" data-sub="tali" role="tab" aria-selected="false">
+          <span>Sistem Tali</span>
+          <span class="subbab-badge">Tegangan</span>
+        </button>
+        <button class="subbab-btn" data-sub="katrol" role="tab" aria-selected="false">
+          <span>Katrol Tanpa Massa</span>
+          <span class="subbab-badge">Atwood</span>
+        </button>
+        <button class="subbab-btn" data-sub="lenting_sempurna" role="tab" aria-selected="false">
+          <span>Lenting Sempurna</span>
+          <span class="subbab-badge">e = 1</span>
+        </button>
+        <button class="subbab-btn" data-sub="lenting_sebagian" role="tab" aria-selected="false">
+          <span>Lenting Sebagian</span>
+          <span class="subbab-badge">0 &lt; e &lt; 1</span>
+        </button>
+        <button class="subbab-btn" data-sub="tidak_lenting" role="tab" aria-selected="false">
+          <span>Tidak Lenting</span>
+          <span class="subbab-badge">e = 0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="dSubbabBanner">
+      <div class="subbab-banner-info">
+        <h2 id="dSbJudul">Hukum I Newton</h2>
+        <p id="dSbDeskripsi">Benda diam atau bergerak lurus beraturan jika resultan gaya sama dengan nol.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="dSbRumus">
+        ΣF = 0
+      </div>
+    </div>
+
+    <!-- Peta Konsep (Mindmap) Dinamika Gerak -->
+    <div class="panel mindmap-panel" id="mindmapDinamikaPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Dinamika &amp; Hukum Newton</h3>
+          <p class="mindmap-sub">Pahami pondasi 3 Hukum Newton yang mendasari Sistem Mekanik Terapan (Bidang Miring, Tali, Katrol) serta melahirkan Hukum Kekekalan Momentum pada Tumbukan.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomDinamika" title="Tampilkan intisari konsep induk">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapDinamika" class="kanvas-mindmap" role="img" aria-label="Peta konsep interaktif dinamika gerak"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar tampilan (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValDinamika">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil tampilan (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi materi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah ruang hampa &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapDinamikaDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="dPanelKonsep" tabindex="0" aria-label="Penjelasan konsep materi dinamika">
+          <!-- Diisi dinamis oleh JavaScript sesuai sub-bab aktif -->
+        </article>
+
+        <div id="panelTantangan_dinamika"></div>
+
+        <form class="panel" id="dParam" style="margin-top:16px" onsubmit="return false">
+          <h2>Atur Parameter</h2>
+          <div id="dSlider"></div>
+          <button type="button" class="tombol" id="dReset" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Kanvas Visualisasi, Grafik & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi di Dunia Nyata</h2>
+          <canvas id="dCJalan" role="img" aria-label="Simulasi dinamika gerak benda di dunia nyata"></canvas>
+          
+          <div class="duagrafik">
+            <div>
+              <canvas id="dCV" role="img" aria-label="Grafik dinamika 1"></canvas>
+            </div>
+            <div>
+              <canvas id="dCX" role="img" aria-label="Grafik dinamika 2"></canvas>
+            </div>
+          </div>
+
+          <div class="kontrol">
+            <button class="tombol utama" id="dPutar">Putar animasi</button>
+            <button class="tombol" id="dAwal">Dari awal</button>
+            <label>Kecepatan:
+              <select id="dKec">
+                <option value="0.5">Lambat (0,5×)</option>
+                <option value="1" selected>Normal (1×)</option>
+                <option value="2">Cepat (2×)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="dAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Halaman Bab Termodinamika -->
+  <section id="termodinamika" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Termodinamika:</span>
+      </div>
+      <div class="subbab-nav" id="tSubbabNav" role="tablist">
+        <button class="subbab-btn aktif" data-sub="suhu_kalor" role="tab" aria-selected="true">
+          <span>Suhu &amp; Kalor</span>
+          <span class="subbab-badge">Asas Black</span>
+        </button>
+        <button class="subbab-btn" data-sub="hukum_termo" role="tab" aria-selected="false">
+          <span>Hukum Termodinamika</span>
+          <span class="subbab-badge">&Delta;U = Q &minus; W</span>
+        </button>
+        <button class="subbab-btn" data-sub="gas_ideal" role="tab" aria-selected="false">
+          <span>Teori Kinetik Gas</span>
+          <span class="subbab-badge">4 Proses</span>
+        </button>
+        <button class="subbab-btn" data-sub="mesin_carnot" role="tab" aria-selected="false">
+          <span>Mesin Carnot</span>
+          <span class="subbab-badge">&eta; Maksimum</span>
+        </button>
+        <button class="subbab-btn" data-sub="penerapan_termo" role="tab" aria-selected="false">
+          <span>Penerapan Nyata</span>
+          <span class="subbab-badge">Kulkas &amp; PLTU</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="tSubbabBanner">
+      <div class="subbab-banner-info">
+        <h2 id="tSbJudul">Suhu, Kalor &amp; Keseimbangan Termal</h2>
+        <p id="tSbDeskripsi">Perpindahan energi termal, kapasitas kalor, dan kesetimbangan termal saat dua zat bersentuhan.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="tSbRumus">
+        Q = m·c·ΔT | Q_lepas = Q_terima
+      </div>
+    </div>
+
+    <!-- Peta Konsep (Mindmap) Termodinamika -->
+    <div class="panel mindmap-panel" id="mindmapTermodinamikaPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Termodinamika &amp; Hukum Termal</h3>
+          <p class="mindmap-sub">Jelajahi keterkaitan antara Suhu &amp; Kalor, Hukum-Hukum Termodinamika, Teori Kinetik Gas, Siklus Mesin Carnot, hingga Penerapan Nyata seperti Kulkas dan Turbin Uap.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomTermo" title="Tampilkan intisari konsep induk">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapTermodinamika" class="kanvas-mindmap" role="img" aria-label="Peta konsep interaktif termodinamika"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar tampilan (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValTermo">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil tampilan (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi materi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah ruang hampa &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapTermodinamikaDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="tPanelKonsep" tabindex="0" aria-label="Penjelasan konsep materi termodinamika">
+          <!-- Diisi dinamis oleh JavaScript -->
+        </article>
+
+        <div id="panelTantangan_termodinamika"></div>
+
+        <form class="panel" id="tParam" style="margin-top:16px" onsubmit="return false">
+          <h2>Atur Parameter</h2>
+          <div id="tSlider"></div>
+          <button type="button" class="tombol" id="tReset" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Kanvas Visualisasi, Grafik & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi di Dunia Nyata (Piston &amp; Wadah)</h2>
+          <canvas id="tCJalan" role="img" aria-label="Simulasi termodinamika di dunia nyata"></canvas>
+          
+          <div class="duagrafik" id="tWadahGrafik">
+            <div>
+              <canvas id="tCV" role="img" aria-label="Grafik termodinamika 1"></canvas>
+            </div>
+            <div>
+              <canvas id="tCX" role="img" aria-label="Grafik termodinamika 2"></canvas>
+            </div>
+          </div>
+
+          <div class="kontrol">
+            <button class="tombol utama" id="tPutar">Putar animasi</button>
+            <button class="tombol" id="tAwal">Dari awal</button>
+            <label>Kecepatan:
+              <select id="tKec">
+                <option value="0.5">Lambat (0,5×)</option>
+                <option value="1" selected>Normal (1×)</option>
+                <option value="2">Cepat (2×)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="tAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Halaman Bab Optik Geometri & Fisis -->
+  <section id="optik" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Optik:</span>
+      </div>
+      <div class="subbab-nav" id="oSubbabNav" role="tablist">
+        <button class="subbab-btn aktif" data-sub="cermin" role="tab" aria-selected="true">
+          <span>Pemantulan &amp; Cermin</span>
+          <span class="subbab-badge">1/f = 1/s + 1/s′</span>
+        </button>
+        <button class="subbab-btn" data-sub="lensa" role="tab" aria-selected="false">
+          <span>Pembiasan &amp; Lensa</span>
+          <span class="subbab-badge">P = 100/f</span>
+        </button>
+        <button class="subbab-btn" data-sub="alat_optik" role="tab" aria-selected="false">
+          <span>Alat-Alat Optik</span>
+          <span class="subbab-badge">Mata &amp; Lup</span>
+        </button>
+        <button class="subbab-btn" data-sub="optik_fisis" role="tab" aria-selected="false">
+          <span>Optik Fisis &amp; Difraksi</span>
+          <span class="subbab-badge">d·sin &theta; = m·&lambda;</span>
+        </button>
+        <button class="subbab-btn" data-sub="polarisasi" role="tab" aria-selected="false">
+          <span>Polarisasi Cahaya</span>
+          <span class="subbab-badge">Hukum Malus</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="oSubbabBanner">
+      <div class="subbab-banner-info">
+        <h2 id="oSbJudul">Pemantulan Cahaya &amp; Cermin Lengkung</h2>
+        <p id="oSbDeskripsi">Hukum pemantulan cahaya, pembentukan bayangan cermin datar, cermin cekung, dan cermin cembung.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="oSbRumus">
+        1/f = 1/s + 1/s′ | M = |s′/s|
+      </div>
+    </div>
+
+    <!-- Peta Konsep (Mindmap) Optik -->
+    <div class="panel mindmap-panel" id="mindmapOptikPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Optik Geometri &amp; Fisis</h3>
+          <p class="mindmap-sub">Jelajahi keterkaitan antara Pemantulan Cermin, Pembiasan Lensa, Alat-Alat Optik, Interferensi &amp; Difraksi Gelombang Cahaya, hingga Polarisasi.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomOptik" title="Tampilkan intisari konsep induk">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapOptik" class="kanvas-mindmap" role="img" aria-label="Peta konsep interaktif optik"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar tampilan (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValOptik">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil tampilan (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi materi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah ruang hampa &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapOptikDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="oPanelKonsep" tabindex="0" aria-label="Penjelasan konsep materi optik">
+          <!-- Diisi dinamis oleh JavaScript -->
+        </article>
+
+        <div id="panelTantangan_optik"></div>
+
+        <form class="panel" id="oParam" style="margin-top:16px" onsubmit="return false">
+          <h2>Kalkulator Parameter</h2>
+          <div id="oSlider"></div>
+          <button type="button" class="tombol" id="oReset" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Visualisasi Diagram Sinar & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Diagram Berkas Sinar &amp; Pembentukan Bayangan</h2>
+          <canvas id="oCJalan" role="img" aria-label="Diagram berkas sinar optik"></canvas>
+          <div class="kontrol" style="justify-content: flex-end;">
+            <span style="font-size: 12px; color: var(--teks-2);">Mode Optik Geometri Dinamis</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="oAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Halaman Bab Listrik Statis & Dinamis -->
+  <section id="listrik" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Listrik:</span>
+      </div>
+      <div class="subbab-nav" id="lSubbabNav" role="tablist">
+        <button class="subbab-btn aktif" data-sub="listrik_statis" role="tab" aria-selected="true">
+          <span>Gaya Coulomb &amp; Medan</span>
+          <span class="subbab-badge">F = k·q₁·q₂/r²</span>
+        </button>
+        <button class="subbab-btn" data-sub="kapasitor" role="tab" aria-selected="false">
+          <span>Kapasitor &amp; Energi</span>
+          <span class="subbab-badge">C = &epsilon;₀·A/d</span>
+        </button>
+        <button class="subbab-btn" data-sub="hukum_ohm" role="tab" aria-selected="false">
+          <span>Arus &amp; Hukum Ohm</span>
+          <span class="subbab-badge">V = I·R</span>
+        </button>
+        <button class="subbab-btn" data-sub="rangkaian" role="tab" aria-selected="false">
+          <span>Rangkaian &amp; Kirchhoff</span>
+          <span class="subbab-badge">&Sigma;I = 0</span>
+        </button>
+        <button class="subbab-btn" data-sub="daya_listrik" role="tab" aria-selected="false">
+          <span>Daya &amp; Energi Listrik</span>
+          <span class="subbab-badge">P = V·I</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="lSubbabBanner">
+      <div class="subbab-banner-info">
+        <h2 id="lSbJudul">Gaya Coulomb &amp; Medan Listrik</h2>
+        <p id="lSbDeskripsi">Hukum Coulomb gaya elektrostatik muatan titik, kuat medan listrik, dan potensial listrik.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="lSbRumus">
+        F = k·q₁·q₂/r² | E = k·q/r²
+      </div>
+    </div>
+
+    <!-- Peta Konsep (Mindmap) Listrik -->
+    <div class="panel mindmap-panel" id="mindmapListrikPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Listrik Statis &amp; Dinamis</h3>
+          <p class="mindmap-sub">Jelajahi keterkaitan antara Gaya Coulomb, Medan &amp; Potensial, Kapasitansi, Arus Searah &amp; Hukum Ohm, Hukum Kirchhoff, hingga Daya &amp; Energi Listrik.</p>
+        </div>
+        <div class=mindmap-kontrol-opsi>
+          <button type="button" class="tombol-kecil" id="btnResetZoomListrik" title="Tampilkan intisari konsep induk">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapListrik" class="kanvas-mindmap" role="img" aria-label="Peta konsep interaktif listrik"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar tampilan (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValListrik">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil tampilan (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi materi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah ruang hampa &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapListrikDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="lPanelKonsep" tabindex="0" aria-label="Penjelasan konsep materi listrik">
+          <!-- Diisi dinamis oleh JavaScript -->
+        </article>
+
+        <div id="panelTantangan_listrik"></div>
+
+        <form class="panel" id="lParam" style="margin-top:16px" onsubmit="return false">
+          <h2>Kalkulator Parameter</h2>
+          <div id="lSlider"></div>
+          <button type="button" class="tombol" id="lReset" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Visualisasi Diagram & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Diagram Rangkaian &amp; Medan Listrik Interaktif</h2>
+          <canvas id="lCJalan" role="img" aria-label="Diagram visual listrik"></canvas>
+          <div class="kontrol" style="justify-content: space-between; align-items: center; margin-top: 8px;">
+            <button type="button" class="tombol primer" id="lPutar">Jeda animasi</button>
+            <span style="font-size: 12px; color: var(--teks-2);">Aliran Elektron &amp; Medan Dinamis</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="lAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bab Mekanika Benda Tegar -->
+  <section id="tegar" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Benda Tegar:</span>
+      </div>
+      <div class="subbab-nav" id="subbabNavTegar" role="tablist">
+        <button class="subbab-btn aktif" data-sub="torsi" role="tab" aria-selected="true">
+          <span>Torsi (Momen Gaya)</span>
+          <span class="subbab-badge">τ = F·r·sin θ</span>
+        </button>
+        <button class="subbab-btn" data-sub="momen_inersia" role="tab" aria-selected="false">
+          <span>Momen Inersia</span>
+          <span class="subbab-badge">I = k·M·R²</span>
+        </button>
+        <button class="subbab-btn" data-sub="titik_berat" role="tab" aria-selected="false">
+          <span>Titik Berat &amp; Pusat Massa</span>
+          <span class="subbab-badge">X_pm = Σ(m·x)/Σm</span>
+        </button>
+        <button class="subbab-btn" data-sub="dinamika_rotasi" role="tab" aria-selected="false">
+          <span>Dinamika Rotasi &amp; Menggelinding</span>
+          <span class="subbab-badge">a = g·sin θ/(1+k)</span>
+        </button>
+        <button class="subbab-btn" data-sub="keseimbangan" role="tab" aria-selected="false">
+          <span>Keseimbangan Benda Tegar</span>
+          <span class="subbab-badge">ΣF = 0 | Στ = 0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="subbabBannerTegar">
+      <div class="subbab-banner-info">
+        <h2 id="sbJudulTegar">Torsi &amp; Lengan Momen Gaya</h2>
+        <p id="sbDeskripsiTegar">Pengaruh besar gaya dorong, panjang lengan momen, dan sudut kerja gaya terhadap kecenderungan benda berotasi pada poros engsel.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="sbRumusTegar">
+        τ = F · r · sin θ | τ = I · α
+      </div>
+    </div>
+
+    <!-- Mind-map panel for Tegar -->
+    <div class="panel mindmap-panel" id="mindmapTegarPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Mekanika Benda Tegar</h3>
+          <p class="mindmap-sub">Eksplorasi hubungan antara Torsi, Kelembaman Momen Inersia, Titik Berat, Dinamika Gerak Menggelinding, hingga Keseimbangan Statis.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomTegar" title="Pusatkan Peta">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapTegar" class="kanvas-mindmap" role="img" aria-label="Peta konsep Mekanika Benda Tegar"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValTegar">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapTegarDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="panelKonsepTegar" tabindex="0" aria-label="Penjelasan konsep Mekanika Benda Tegar"></article>
+        <div id="panelTantangan_tegar"></div>
+
+        <form class="panel" id="paramTegar" style="margin-top:16px" onsubmit="return false">
+          <h2>Kalkulator Parameter</h2>
+          <div id="sliderTegar"></div>
+          <button type="button" class="tombol" id="resetTegar" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Visualisasi Simulasi & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi Simulasi Mekanika Benda Tegar</h2>
+          <canvas id="cTegar" role="img" aria-label="Visualisasi simulasi mekanika benda tegar"></canvas>
+          <div class="kontrol" style="justify-content: space-between; align-items:center;">
+            <div style="display:flex; gap:8px;">
+              <button class="tombol utama" id="putarTegar">Mulai Putaran</button>
+              <button class="tombol" id="resetSimTegar">Ulangi</button>
+            </div>
+            <span style="font-size: 12px; color: var(--teks-2);" id="statusTegarSim">Simulasi Dinamis Real-time</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="tegarAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bab Gelombang & Bunyi (Mekanik & Akustik) -->
+  <section id="gelombang" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Gelombang &amp; Bunyi:</span>
+      </div>
+      <div class="subbab-nav" id="subbabNavGelombang" role="tablist">
+        <button class="subbab-btn aktif" data-sub="berjalan" role="tab" aria-selected="true">
+          <span>Gelombang Berjalan</span>
+          <span class="subbab-badge">y = A·sin(ωt ∓ kx)</span>
+        </button>
+        <button class="subbab-btn" data-sub="stasioner" role="tab" aria-selected="false">
+          <span>Gelombang Stasioner</span>
+          <span class="subbab-badge">Simpul &amp; Perut</span>
+        </button>
+        <button class="subbab-btn" data-sub="resonansi" role="tab" aria-selected="false">
+          <span>Resonansi Kolom Bunyi</span>
+          <span class="subbab-badge">Dawai &amp; Pipa Organa</span>
+        </button>
+        <button class="subbab-btn" data-sub="doppler" role="tab" aria-selected="false">
+          <span>Efek Doppler</span>
+          <span class="subbab-badge">Pergeseran Frekuensi</span>
+        </button>
+        <button class="subbab-btn" data-sub="intensitas" role="tab" aria-selected="false">
+          <span>Intensitas &amp; Taraf Intensitas</span>
+          <span class="subbab-badge">TI (dB) &amp; N Sumber</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="subbabBannerGelombang">
+      <div class="subbab-banner-info">
+        <h2 id="sbJudulGelombang">Gelombang Berjalan &amp; Mekanik</h2>
+        <p id="sbDeskripsiGelombang">Perambatan gangguan osilasi mekanik, simpangan sinusoidal, panjang gelombang, frekuensi, fase getar, dan cepat rambat energi.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="sbRumusGelombang">
+        v = λ · f | y = A · sin(ωt ∓ kx)
+      </div>
+    </div>
+
+    <!-- Mind-map panel for Gelombang -->
+    <div class="panel mindmap-panel" id="mindmapGelombangPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Gelombang &amp; Akustik Bunyi</h3>
+          <p class="mindmap-sub">Eksplorasi hubungan harmonis antara Gelombang Berjalan, Superposisi Stasioner, Resonansi Akustik Kolom Udara/Dawai, Pergeseran Efek Doppler, hingga Desibel Taraf Intensitas.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomGelombang" title="Pusatkan Peta">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapGelombang" class="kanvas-mindmap" role="img" aria-label="Peta konsep Gelombang dan Bunyi"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValGelombang">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapGelombangDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="panelKonsepGelombang" tabindex="0" aria-label="Penjelasan konsep Gelombang dan Bunyi"></article>
+        <div id="panelTantangan_gelombang"></div>
+
+        <form class="panel" id="paramGelombang" style="margin-top:16px" onsubmit="return false">
+          <h2>Kalkulator Parameter</h2>
+          <div id="sliderGelombang"></div>
+          <button type="button" class="tombol" id="resetGelombang" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Visualisasi Simulasi, Grafik & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi di Dunia Nyata</h2>
+          <canvas id="cGelombangJalan" role="img" aria-label="Simulasi gelombang dan bunyi di dunia nyata"></canvas>
+          
+          <div class="duagrafik">
+            <div>
+              <canvas id="cGelombangGrafik1" role="img" aria-label="Grafik fisika gelombang 1"></canvas>
+            </div>
+            <div>
+              <canvas id="cGelombangGrafik2" role="img" aria-label="Grafik fisika gelombang 2"></canvas>
+            </div>
+          </div>
+
+          <div class="kontrol" style="justify-content: space-between; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="tombol utama" id="putarGelombang">Putar animasi</button>
+              <button class="tombol" id="resetSimGelombang">Dari awal</button>
+              <label style="margin-left:4px; font-size:13px; color:var(--teks-2); display:flex; align-items:center; gap:6px;">Laju:
+                <select id="kecGelombang" style="padding:4px 8px; border-radius:6px; background:var(--surface-2); color:var(--teks-1); border:1px solid var(--border-subtle);">
+                  <option value="0.5">0,5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1,5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </label>
+            </div>
+            <span style="font-size: 12px; color: var(--teks-2);" id="statusGelombangSim">Simulasi Berjalan</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="gelombangAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bab Usaha & Energi (Mekanika Klasik) -->
+  <section id="usaha" hidden>
+    <!-- Sub-bab Selector Pills -->
+    <div class="subbab-nav-wadah">
+      <div class="subbab-nav-header">
+        <span class="subbab-label">Pilih Sub-Materi Usaha &amp; Energi:</span>
+      </div>
+      <div class="subbab-nav" id="subbabNavUsaha" role="tablist">
+        <button class="subbab-btn aktif" data-sub="usaha_gaya" role="tab" aria-selected="true">
+          <span>Usaha oleh Gaya</span>
+          <span class="subbab-badge">W = F·s·cos θ</span>
+        </button>
+        <button class="subbab-btn" data-sub="energi_kinetik" role="tab" aria-selected="false">
+          <span>Energi Kinetik</span>
+          <span class="subbab-badge">W_net = ΔEk</span>
+        </button>
+        <button class="subbab-btn" data-sub="energi_potensial" role="tab" aria-selected="false">
+          <span>Energi Potensial</span>
+          <span class="subbab-badge">mgh &amp; ½kx²</span>
+        </button>
+        <button class="subbab-btn" data-sub="kekekalan_energi" role="tab" aria-selected="false">
+          <span>Kekekalan Energi</span>
+          <span class="subbab-badge">Em = Ep + Ek</span>
+        </button>
+        <button class="subbab-btn" data-sub="daya_efisiensi" role="tab" aria-selected="false">
+          <span>Daya &amp; Efisiensi</span>
+          <span class="subbab-badge">P = W/t = F·v</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Mini Sub-bab -->
+    <div class="subbab-banner" id="subbabBannerUsaha">
+      <div class="subbab-banner-info">
+        <h2 id="sbJudulUsaha">Usaha oleh Gaya &amp; Gesekan</h2>
+        <p id="sbDeskripsiUsaha">Transfer energi akibat gaya konstan yang menghasilkan perpindahan benda pada lantai licin maupun kasar.</p>
+      </div>
+      <div class="subbab-banner-rumus" id="sbRumusUsaha">
+        W = F · s · cos θ
+      </div>
+    </div>
+
+    <!-- Mind-map panel for Usaha & Energi -->
+    <div class="panel mindmap-panel" id="mindmapUsahaPanel">
+      <div class="mindmap-header">
+        <div class="mindmap-header-info">
+          <span class="mindmap-badge">Peta Konsep &amp; Arsitektur Materi</span>
+          <h3 class="mindmap-judul">Keterkaitan Konsep Usaha &amp; Energi</h3>
+          <p class="mindmap-sub">Jelajahi keterhubungan antara Usaha Gaya, Teorema Usaha–Energi Kinetik, Energi Potensial Gravitasi &amp; Pegas, Hukum Kekekalan Energi Mekanik, hingga Daya &amp; Efisiensi Mesin.</p>
+        </div>
+        <div class="mindmap-kontrol-opsi">
+          <button type="button" class="tombol-kecil" id="btnResetZoomUsaha" title="Pusatkan Peta">Pusatkan Peta</button>
+        </div>
+      </div>
+      <div class="mindmap-kanvas-wadah">
+        <canvas id="cMindmapUsaha" class="kanvas-mindmap" role="img" aria-label="Peta konsep Usaha dan Energi"></canvas>
+        <div class="mindmap-hud-nav">
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-in" title="Perbesar (+)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mindmap-hud-zoom-label" id="zoomValUsaha">85%</span>
+          <button type="button" class="mindmap-hud-btn" data-aksi="zoom-out" title="Perkecil (-)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mindmap-hud-btn" data-aksi="reset" title="Pusatkan seluruh konstelasi">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="mindmap-hud-petunjuk">
+          <span>Tarik kanvas untuk menjelajah &bull; Gulir mouse / cubit untuk zoom</span>
+        </div>
+      </div>
+      <div class="mindmap-keterkaitan-detail" id="mindmapUsahaDetail" aria-live="polite"></div>
+    </div>
+
+    <!-- Konten Dua Kolom -->
+    <div class="tata">
+      <!-- Kolom Kiri: Konsep & Parameter -->
+      <div>
+        <article class="panel konsep" id="panelKonsepUsaha" tabindex="0" aria-label="Penjelasan konsep Usaha dan Energi"></article>
+        <div id="panelTantangan_usaha"></div>
+
+        <form class="panel" id="paramUsaha" style="margin-top:16px" onsubmit="return false">
+          <h2>Kalkulator Parameter</h2>
+          <div id="sliderUsaha"></div>
+          <button type="button" class="tombol" id="resetUsaha" style="margin-top:8px; width:100%">Kembalikan ke Nilai Awal</button>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Visualisasi Simulasi, Grafik & Analogi -->
+      <div>
+        <div class="panel">
+          <h2 style="margin-bottom:12px">Visualisasi di Dunia Nyata</h2>
+          <canvas id="cUsahaJalan" role="img" aria-label="Simulasi usaha dan energi di dunia nyata"></canvas>
+
+          <div class="duagrafik">
+            <div>
+              <canvas id="cUsahaGrafik1" role="img" aria-label="Grafik fisika usaha dan energi 1"></canvas>
+            </div>
+            <div>
+              <canvas id="cUsahaGrafik2" role="img" aria-label="Grafik fisika usaha dan energi 2"></canvas>
+            </div>
+          </div>
+
+          <div class="kontrol" style="justify-content: space-between; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="tombol utama" id="putarUsaha">Putar animasi</button>
+              <button class="tombol" id="resetSimUsaha">Dari awal</button>
+              <label style="margin-left:4px; font-size:13px; color:var(--teks-2); display:flex; align-items:center; gap:6px;">Laju:
+                <select id="kecUsaha" style="padding:4px 8px; border-radius:6px; background:var(--surface-2); color:var(--teks-1); border:1px solid var(--border-subtle);">
+                  <option value="0.5">0,5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1,5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </label>
+            </div>
+            <span style="font-size: 12px; color: var(--teks-2);" id="statusUsahaSim">Simulasi Berjalan</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2>Dalam Kehidupan Sehari-hari</h2>
+          <p id="usahaAnalogi" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latihan Soal, Statistik, Sandbox, & Pencapaian (di dalam .wadah agar berada di atas kanvas latar) -->
+  <section id="sandbox" hidden></section>
+  <section id="latihan" hidden></section>
+  <section id="review" hidden></section>
+  <section id="statistik" hidden></section>
+  <section id="pencapaian" hidden></section>
+</div>
+
+<script src="js/mindmap.js"></script>
+<script src="js/offline-api.js"></script>
+<script src="js/badges.js"></script>
+<script src="js/sandbox.js"></script>
+<script src="js/app.js"></script>
+<script src="js/latihan.js"></script>
+<script src="js/tantangan.js"></script>
+
+<!-- Premium UI Micro-interactions -->
+<style>
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                transform 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: opacity, transform;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('visible'));
+  }
+</script>
+
+<script>
+/* ---- Mobile nav toggle ---- */
+(function() {
+  var btn = document.getElementById('navToggle');
+  var nav = document.getElementById('navLatihan');
+  if (!btn || !nav) return;
+  btn.addEventListener('click', function() {
+    var open = nav.classList.toggle('nav-aberto');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  // Close on nav link click
+  nav.addEventListener('click', function(e) {
+    if (e.target.tagName === 'A') {
+      nav.classList.remove('nav-aberto');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+})();
+</script>
+<script>
+/* ---- Registrasi Service Worker PWA (100% Offline Support untuk iPhone/Mobile) ---- */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  });
+}
+</script>
+</body>
+</html>

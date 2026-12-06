@@ -1,0 +1,26 @@
+{
+  "name": "Principia Physica",
+  "short_name": "Principia",
+  "description": "Laboratorium Fisika Interaktif, Simulasi, Sandbox, dan 900 Soal Latihan Offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b101b",
+  "theme_color": "#0b101b",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "gambar/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "gambar/logo-asli.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
