@@ -45,6 +45,8 @@ def _serve_static(req_path: str):
     if target.is_dir():
         target = target / "index.html"
     if not target.is_file():
+        if "." in Path(rel).name:
+            return None
         target = STATIC_DIR / "index.html"
     if not target.is_file():
         return None

@@ -1,21 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": "static",
   "functions": {
     "index.py": {
-      "includeFiles": "{fisika/**,static/**}"
+      "includeFiles": "**"
     }
   },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/index.py"
-    },
-    {
-      "source": "/api",
-      "destination": "/index.py"
-    }
-  ],
   "crons": [
     {
       "path": "/api/cron/retention",
