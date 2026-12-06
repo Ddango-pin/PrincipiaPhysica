@@ -277,7 +277,8 @@ function bangunBeranda() {
 function aturCarousel() {
   [...panggung.children].forEach((k, i) => {
     const d = i - aktifBab, a = Math.abs(d);
-    k.style.transform = `translateX(${d * 56}%) rotateY(${-d * 24}deg) scale(${1 - a * 0.1})`;
+    k.style.transform = `translateX(${d * 56}%) translateZ(${-a * 90}px) rotateY(${-d * 20}deg) scale(${1 - a * 0.1})`;
+    k.style.webkitTransform = k.style.transform;
     k.style.zIndex = 10 - a;
     k.style.opacity = a > 3 ? 0 : 1 - a * 0.18;
     k.style.visibility = a > 3 ? "hidden" : "visible";
@@ -933,6 +934,62 @@ function gambarSemua() {
   }
 }
 
+function _gambarKotakHasil(ctx, w, text, isLight) {
+  if (isLight === undefined) {
+    isLight = document.documentElement.getAttribute("data-tema") === "light";
+  }
+  const isMobile = w < 460;
+  const padX = isMobile ? 10 : 14;
+  const padY = isMobile ? 6 : 7;
+  const lineH = isMobile ? 15 : 17;
+  const maxBoxW = Math.max(120, w - 16);
+  const maxTextW = maxBoxW - padX * 2;
+
+  ctx.save();
+  ctx.font = isMobile ? 'bold 11px "Plus Jakarta Sans", sans-serif' : 'bold 12px "Plus Jakarta Sans", sans-serif';
+
+  const parts = Array.isArray(text) ? text : String(text).split(/\s+•\s+/);
+  const lines = [];
+  let cur = "";
+  for (const p of parts) {
+    const candidate = cur ? `${cur}  •  ${p}` : p;
+    if (ctx.measureText(candidate).width <= maxTextW || !cur) {
+      cur = candidate;
+    } else {
+      lines.push(cur);
+      cur = p;
+    }
+  }
+  if (cur) lines.push(cur);
+
+  let widest = 0;
+  for (const ln of lines) {
+    widest = Math.max(widest, Math.min(maxTextW, ctx.measureText(ln).width));
+  }
+  const boxW = Math.min(maxBoxW, widest + padX * 2);
+  const boxH = lines.length * lineH + padY * 2;
+  const boxX = (w - boxW) / 2;
+  const boxY = 8;
+
+  ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.9)" : "rgba(15, 23, 42, 0.82)";
+  ctx.strokeStyle = isLight ? "rgba(59, 130, 246, 0.30)" : "rgba(96, 165, 250, 0.32)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+  else ctx.rect(boxX, boxY, boxW, boxH);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = isLight ? "#0f172a" : "#e8ecf4";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  lines.forEach((ln, idx) => {
+    const ty = boxY + padY + lineH * (idx + 0.5);
+    ctx.fillText(ln, w / 2, ty, maxTextW);
+  });
+  ctx.restore();
+}
+
 /* ===== 1. GLBB ===== */
 function V_glbb(t) { return P.v0 + P.a * t; }
 function X_glbb(t) { return P.v0 * t + 0.5 * P.a * t * t; }
@@ -1048,11 +1105,7 @@ function gambarSimulasiGLBB() {
   ctx.restore();
 
   // Telemetri HUD
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12.5px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(waktu)} s  •  v = ${fmt(V_glbb(waktu))} m/s  •  x = ${fmt(curX)} m`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(waktu)} s  •  v = ${fmt(V_glbb(waktu))} m/s  •  x = ${fmt(curX)} m`);
 }
 
 function gambarGrafikGLBB() {
@@ -1202,11 +1255,7 @@ function gambarSimulasiGJB() {
   ctx.restore();
 
   // Telemetri HUD
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12.5px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(tJatuh)} s  •  Tinggi y = ${fmt(ySekarang)} m  •  Kecepatan v = ${fmt(vSekarang)} m/s`, w / 2, 20);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(tJatuh)} s  •  Tinggi y = ${fmt(ySekarang)} m  •  Kecepatan v = ${fmt(vSekarang)} m/s`);
 }
 
 function gambarGrafikGJB() {
@@ -1347,11 +1396,7 @@ function gambarSimulasiGVA() {
   else if (vyCur < -0.8) statusFase = "Sedang Turun (Dipercepat)";
 
   // Telemetri HUD
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12.5px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(tJalan)} s  •  Tinggi y = ${fmt(yCur)} m  •  vy = ${fmt(vyCur)} m/s  [${statusFase}]`, w / 2, 20);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(tJalan)} s  •  Tinggi y = ${fmt(yCur)} m  •  vy = ${fmt(vyCur)} m/s  •  ${statusFase}`);
 }
 
 function gambarGrafikGVA() {
@@ -2403,11 +2448,8 @@ function gambarSimulasiNewton1() {
 
   // HUD
   ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
   const statusStr = v0 === 0 ? "Benda Tetap Diam (v = 0)" : "Benda Meluncur GLB (v Konstan)";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  ΣF = 0 N  •  ${statusStr}  •  x = ${fmt(curX)} m`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  ΣF = 0 N  •  ${statusStr}  •  x = ${fmt(curX)} m`);
 }
 
 function gambarGrafikNewton1() {
@@ -2507,11 +2549,7 @@ function gambarSimulasiNewton2() {
   gambarPanahGaya(ctx, bx, cy, bx, cy + 34, "#78909c", "W", { baseline: "top", offY: 6 });
 
   // HUD
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  F = ${fmt(F, 0)} N  •  a = ${fmt(a)} m/s²  •  v = ${fmt(curV)} m/s  •  x = ${fmt(curX)} m`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  F = ${fmt(F, 0)} N  •  a = ${fmt(a)} m/s²  •  v = ${fmt(curV)} m/s  •  x = ${fmt(curX)} m`);
 }
 
 function gambarGrafikNewton2() {
@@ -2638,11 +2676,7 @@ function gambarSimulasiNewton3() {
   ctx.setLineDash([]);
 
   // HUD
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  |Aksi| = |Reaksi| = ${fmt(F, 0)} N  •  a = −${fmt(a)} m/s²  •  v_mundur = −${fmt(curV)} m/s (${fmt(curV)} m/s)`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  |Aksi| = |Reaksi| = ${fmt(F, 0)} N  •  a = −${fmt(a)} m/s²  •  v_mundur = −${fmt(curV)} m/s`);
 }
 
 function gambarGrafikNewton3() {
@@ -2756,11 +2790,7 @@ function gambarSimulasiBidangMiring() {
   // HUD
   const N = m * g * Math.cos(rad);
   const fGesek = mu * N;
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  N = ${fmt(N)} N  •  f = ${fmt(fGesek)} N  •  a = ${fmt(a)} m/s²  •  s = ${fmt(curS)} m / ${fmt(L, 0)} m`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  N = ${fmt(N)} N  •  f = ${fmt(fGesek)} N  •  a = ${fmt(a)} m/s²  •  s = ${fmt(curS)} m / ${fmt(L, 0)} m`);
 }
 
 function gambarGrafikBidangMiring() {
@@ -3013,11 +3043,7 @@ function gambarSimulasiKatrol() {
   gambarPanahGaya(ctx, x2, y2 + bh, x2, y2 + bh + 32, "#f57c00", "W₂", { baseline: "top", offY: 6 });
 
   // HUD
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  a = ${fmt(a)} m/s²  •  Tegangan T = ${fmt(T)} N  •  v = ${fmt(curV)} m/s`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  a = ${fmt(a)} m/s²  •  Tegangan T = ${fmt(T)} N  •  v = ${fmt(curV)} m/s`);
 }
 
 function gambarGrafikKatrol() {
@@ -3114,11 +3140,7 @@ function gambarSimulasiLentingSempurna() {
   // HUD
   const Ptot = m1 * v1 + m2 * v2;
   const EKtot = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  e = 1  •  P_total = ${fmt(Ptot)} kg·m/s (Kekal)  •  EK_total = ${fmt(EKtot)} J (Kekal)`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  e = 1  •  P_total = ${fmt(Ptot)} kg·m/s (Kekal)  •  EK_total = ${fmt(EKtot)} J (Kekal)`);
 }
 
 function gambarGrafikLentingSempurna() {
@@ -3217,11 +3239,7 @@ function gambarSimulasiLentingSebagian() {
   const ekAwal = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
   const ekAkhir = 0.5 * m1 * v1_aksen * v1_aksen + 0.5 * m2 * v2_aksen * v2_aksen;
   const ekHilang = Math.max(0, ekAwal - ekAkhir);
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  e = ${fmt(eVal, 2)}  •  P_total = ${fmt(Ptot)} kg·m/s  •  Energi Hilang = ${fmt(ekHilang)} J`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  e = ${fmt(eVal, 2)}  •  P_total = ${fmt(Ptot)} kg·m/s  •  Energi Hilang = ${fmt(ekHilang)} J`);
 }
 
 function gambarGrafikLentingSebagian() {
@@ -3327,11 +3345,7 @@ function gambarSimulasiTidakLenting() {
   const ekAwal = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
   const ekAkhir = 0.5 * mtot * vGabung * vGabung;
   const ekHilang = Math.max(0, ekAwal - ekAkhir);
-  ctx.fillStyle = "#e8ecf4";
-  ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`t = ${fmt(dWaktu)} s  •  e = 0  •  v_gabung = ${fmt(vGabung)} m/s  •  EK Hilang = ${fmt(ekHilang)} J`, w / 2, 22);
+  _gambarKotakHasil(ctx, w, `t = ${fmt(dWaktu)} s  •  e = 0  •  v_gabung = ${fmt(vGabung)} m/s  •  EK Hilang = ${fmt(ekHilang)} J`);
 }
 
 function gambarGrafikTidakLenting() {

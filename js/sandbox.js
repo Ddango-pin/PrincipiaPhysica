@@ -26,6 +26,9 @@
     battery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="12" x2="9" y2="12"/><line x1="9" y1="6" x2="9" y2="18"/><line x1="14" y1="9" x2="14" y2="15" stroke-width="3"/><line x1="14" y1="12" x2="22" y2="12"/></svg>',
     resistor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6 12 8 7 11 17 14 7 17 17 19 12 22 12"/></svg>',
     bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>',
+    fan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 10c0-3 2.5-5 4.5-3.5S15 11 12 12"/><path d="M14 12c3 0 5 2.5 3.5 4.5S13 15 12 12"/><path d="M12 14c0 3-2.5 5-4.5 3.5S9 13 12 12"/><path d="M10 12c-3 0-5-2.5-3.5-4.5S11 9 12 12"/></svg>',
+    buzzer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 6 2 7H4c.5-1 2-3 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
+    fuse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="7" width="12" height="10" rx="2"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><path d="M8.5 12c1.2-2.2 2.3 2.2 3.5 0s2.3-2.2 3.5 0"/></svg>',
     sw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="14" x2="8" y2="14"/><circle cx="8" cy="14" r="2"/><line x1="9.5" y1="12.5" x2="16" y2="7"/><circle cx="17" cy="14" r="2"/><line x1="19" y1="14" x2="22" y2="14"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
@@ -897,6 +900,15 @@
     return `${r1},${c1}-${r2},${c2}`;
   }
 
+  function defaultCircuitR(type) {
+    if (type === "bulb") return 60;
+    if (type === "fan") return 40;
+    if (type === "buzzer") return 80;
+    if (type === "resistor") return 100;
+    if (type === "fuse") return 0.2;
+    return 0.05;
+  }
+
   function seedListrikPreset(name = "seri") {
     C_STATE.edges.clear();
     C_STATE.selectedNode = null;
@@ -907,9 +919,11 @@
       const [ar1, ac1, ar2, ac2] = (r1 < r2 || (r1 === r2 && c1 < c2)) ? [r1, c1, r2, c2] : [r2, c2, r1, c1];
       C_STATE.edges.set(k, {
         type, r1: ar1, c1: ac1, r2: ar2, c2: ac2,
-        R: opts.R ?? (type === "bulb" ? 60 : type === "resistor" ? 100 : 0.05),
+        R: opts.R ?? defaultCircuitR(type),
         V: opts.V ?? (type === "battery" ? 9 : 0),
         closed: opts.closed ?? true,
+        blown: Boolean(opts.blown),
+        spinAngle: 0,
         I: 0, Vdiff: 0
       });
     };
@@ -930,7 +944,7 @@
       put(0, 2, 1, 2, "bulb");
       put(1, 2, 2, 2, "wire");
       put(0, 2, 0, 3, "wire");
-      put(0, 3, 1, 3, "bulb");
+      put(0, 3, 1, 3, "fan");
       put(1, 3, 2, 3, "wire");
       put(2, 1, 2, 2, "wire");
       put(2, 2, 2, 3, "wire");
@@ -952,7 +966,7 @@
     solveCircuit();
   }
 
-  function solveCircuit() {
+  function solveCircuit(pass = 0) {
     const N = C_STATE.cols * C_STATE.rows;
     const A = Array.from({ length: N }, () => Array(N).fill(0));
     const b = Array(N).fill(0);
@@ -972,8 +986,10 @@
       }
     }
 
+    const isOpen = e => (e.type === "switch" && !e.closed) || (e.type === "fuse" && e.blown);
+
     for (const e of C_STATE.edges.values()) {
-      if (e.type === "switch" && !e.closed) continue;
+      if (isOpen(e)) continue;
       const u = idx(e.r1, e.c1);
       const v = idx(e.r2, e.c2);
       const rEff = e.type === "battery" ? 0.5 : Math.max(0.05, e.R);
@@ -1024,8 +1040,9 @@
 
     let anyLit = false;
     let shortC = false;
+    let fuseBlew = false;
     for (const e of C_STATE.edges.values()) {
-      if (e.type === "switch" && !e.closed) {
+      if (isOpen(e)) {
         e.I = 0; e.Vdiff = 0;
         continue;
       }
@@ -1038,9 +1055,19 @@
         if (Math.abs(e.I) > 6.0) shortC = true;
       } else {
         e.I = dv / Math.max(0.05, e.R);
+        if (e.type === "fuse" && !e.blown && Math.abs(e.I) > 1.5) {
+          e.blown = true;
+          fuseBlew = true;
+        }
         if (e.type === "bulb" && Math.abs(e.I) >= 0.015) anyLit = true;
       }
     }
+
+    if (fuseBlew && pass < 2) {
+      solveCircuit(pass + 1);
+      return;
+    }
+
     C_STATE.shortCircuit = shortC;
     if (anyLit && !C_STATE.bulbLitRecorded) {
       C_STATE.bulbLitRecorded = true;
@@ -1080,7 +1107,8 @@
 
     // Gambar komponen pada setiap edge
     let totalI = 0;
-    let litBulbs = 0;
+    let activeLoads = 0;
+    let blownFuses = 0;
     for (const e of C_STATE.edges.values()) {
       const p1 = circuitNodePos(e.r1, e.c1);
       const p2 = circuitNodePos(e.r2, e.c2);
@@ -1088,8 +1116,10 @@
       const my = (p1.y + p2.y) / 2;
       const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
       const active = Math.abs(e.I) >= 0.005;
+      const energized = Math.abs(e.I) >= 0.015;
       if (e.type === "battery") totalI += Math.abs(e.I);
-      if (e.type === "bulb" && Math.abs(e.I) >= 0.015) litBulbs++;
+      if ((e.type === "bulb" || e.type === "fan" || e.type === "buzzer") && energized) activeLoads++;
+      if (e.type === "fuse" && e.blown) blownFuses++;
 
       // Kabel dasar
       ctx.beginPath();
@@ -1148,6 +1178,102 @@
         ctx.lineWidth = 2.2;
         ctx.fill();
         ctx.stroke();
+      } else if (e.type === "fan") {
+        if (energized) {
+          e.spinAngle = ((e.spinAngle || 0) + dt * Math.sign(e.I) * Math.min(20, Math.max(3, Math.abs(e.I) * 50))) % (Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(0, 0, 17, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 13.5, 0, Math.PI * 2);
+        ctx.fillStyle = isLight ? "#f1f5f9" : "#111827";
+        ctx.strokeStyle = energized ? "#38bdf8" : "#94a3b8";
+        ctx.lineWidth = 2.2;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate((e.spinAngle || 0) - ang);
+        ctx.fillStyle = energized ? "#38bdf8" : "#94a3b8";
+        for (let bIdx = 0; bIdx < 3; bIdx++) {
+          ctx.save();
+          ctx.rotate((bIdx * Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.ellipse(0, -6.2, 2.8, 5.2, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = isLight ? "#0f172a" : "#e2e8f0";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.rotate(-ang);
+        ctx.fillStyle = isLight ? "#334155" : "#cbd5e1";
+        ctx.font = "600 9px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Kipas", 0, 24);
+      } else if (e.type === "buzzer") {
+        const vib = energized ? Math.sin(C_STATE.elecPhase * Math.PI * 16) * 1.4 : 0;
+        ctx.save();
+        ctx.translate(vib, -vib * 0.5);
+        if (energized) {
+          for (let w = 0; w < 2; w++) {
+            const prog = (C_STATE.elecPhase * 2.5 + w * 0.5) % 1;
+            ctx.beginPath();
+            ctx.arc(0, 0, 13 + prog * 11, -0.8, 0.8);
+            ctx.strokeStyle = `rgba(245, 158, 11, ${(1 - prog) * 0.85})`;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, 13 + prog * 11, Math.PI - 0.8, Math.PI + 0.8);
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fillStyle = energized ? "rgba(245, 158, 11, 0.26)" : (isLight ? "#e2e8f0" : "#1e293b");
+        ctx.strokeStyle = energized ? "#f59e0b" : "#94a3b8";
+        ctx.lineWidth = 2.2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.rotate(-ang);
+        ctx.fillStyle = energized ? "#f59e0b" : (isLight ? "#334155" : "#94a3b8");
+        ctx.font = "bold 9.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("BEL", 0, 3.5);
+        ctx.restore();
+      } else if (e.type === "fuse") {
+        ctx.fillStyle = e.blown ? (isLight ? "#fee2e2" : "#3b1219") : (isLight ? "#f8fafc" : "#0b101b");
+        ctx.fillRect(-13, -7, 26, 14);
+        ctx.strokeStyle = e.blown ? "#ef4444" : (energized ? "#f59e0b" : "#94a3b8");
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(-13, -7, 26, 14);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(-14, -7, 4, 14);
+        ctx.fillRect(10, -7, 4, 14);
+
+        ctx.strokeStyle = e.blown ? "#ef4444" : "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (e.blown) {
+          ctx.moveTo(-10, 0); ctx.lineTo(-3, -2);
+          ctx.moveTo(3, 2); ctx.lineTo(10, 0);
+        } else {
+          ctx.moveTo(-10, 0);
+          ctx.quadraticCurveTo(-5, -4, 0, 0);
+          ctx.quadraticCurveTo(5, 4, 10, 0);
+        }
+        ctx.stroke();
+
+        ctx.rotate(-ang);
+        ctx.fillStyle = e.blown ? "#ef4444" : (isLight ? "#334155" : "#cbd5e1");
+        ctx.font = "bold 9px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(e.blown ? "PUTUS" : "1.5A", 0, -11);
       } else if (e.type === "resistor") {
         ctx.fillStyle = isLight ? "#f8fafc" : "#0b101b";
         ctx.fillRect(-14, -8, 28, 16);
@@ -1197,9 +1323,11 @@
     const hud = document.getElementById("sbHudInfo");
     if (hud) {
       if (C_STATE.shortCircuit) {
-        hud.textContent = "Peringatan: Hubung Singkat (Short Circuit)! Tambahkan resistor atau lampu.";
+        hud.textContent = "Peringatan: Hubung Singkat (Short Circuit)! Tambahkan resistor, beban, atau sekring.";
+      } else if (blownFuses > 0) {
+        hud.textContent = `Sekring Putus (>1.5 A)! Rangkaian terputus aman (${blownFuses}) — ketuk sekring untuk ganti.`;
       } else {
-        hud.textContent = `Komponen: ${C_STATE.edges.size} • Lampu Menyala: ${litBulbs} • Arus Total: ${(totalI * 1000).toFixed(0)} mA`;
+        hud.textContent = `Komponen: ${C_STATE.edges.size} • Beban Aktif: ${activeLoads} • Arus Total: ${(totalI * 1000).toFixed(0)} mA`;
       }
     }
   }
@@ -2701,14 +2829,23 @@
       return;
     }
 
+    // Jika mengklik sekring putus -> ganti ulang sekring
+    if (existing && existing.type === "fuse" && existing.blown && (tool === "fuse" || tool === "wire" || tool === "switch")) {
+      existing.blown = false;
+      solveCircuit();
+      return;
+    }
+
     const isBat24 = tool === "battery24";
     const effType = isBat24 ? "battery" : tool;
     const [ar1, ac1, ar2, ac2] = (r1 < r2 || (r1 === r2 && c1 < c2)) ? [r1, c1, r2, c2] : [r2, c2, r1, c1];
     C_STATE.edges.set(k, {
       type: effType, r1: ar1, c1: ac1, r2: ar2, c2: ac2,
-      R: effType === "bulb" ? 60 : effType === "resistor" ? 100 : 0.05,
+      R: defaultCircuitR(effType),
       V: isBat24 ? 24 : (effType === "battery" ? 9 : 0),
       closed: true,
+      blown: false,
+      spinAngle: 0,
       I: 0, Vdiff: 0
     });
     if (window.PrincipiaBadges) window.PrincipiaBadges.recordSandbox("eksperimen");
@@ -3132,12 +3269,15 @@
         { id: "battery", label: "Baterai 9V", icon: SVG.battery },
         { id: "battery24", label: "Baterai 24V", icon: SVG.battery, lockKey: "battery24" },
         { id: "bulb", label: "Lampu LED", icon: SVG.bulb },
+        { id: "fan", label: "Kipas DC", icon: SVG.fan },
+        { id: "buzzer", label: "Bel Listrik", icon: SVG.buzzer },
         { id: "resistor", label: "Resistor 100Ω", icon: SVG.resistor },
+        { id: "fuse", label: "Sekring 1.5A", icon: SVG.fuse },
         { id: "switch", label: "Saklar", icon: SVG.sw },
         { id: "erase", label: "Hapus", icon: SVG.erase }
       ];
       renderToolButtons(toolsBar, tools, C_STATE.tool, t => { C_STATE.tool = t; });
-      if (hint) hint.textContent = "Pilih komponen lalu ketuk garis putus-putus antar dua titik untuk memasangnya. Ketuk saklar untuk membuka/menutup arus!";
+      if (hint) hint.textContent = "Pilih komponen lalu ketuk garis putus-putus antar dua titik untuk memasangnya. Ketuk saklar untuk buka/tutup arus atau sekring putus untuk menggantinya!";
 
       const cPresets = [
         { id: "seri", attr: "data-cp", label: "Rangkaian Seri" },
@@ -3156,7 +3296,7 @@
         <div class="sb-ctrl-group">
           <div class="sb-legend-box">
             <strong>Panduan Solver DC Real-Time:</strong>
-            <p>Aplikasi menghitung tegangan simpul dan arus tiap cabang berdasarkan Hukum Kirchhoff I &amp; II secara langsung. Nyalakan lampu LED dengan merangkai loop tertutup dari baterai (+ ke -).</p>
+            <p>Aplikasi menghitung tegangan simpul dan arus tiap cabang berdasarkan Hukum Kirchhoff I &amp; II secara langsung. Coba variasi beban Lampu LED (60Ω), Kipas DC (40Ω), Bel Listrik (80Ω), atau pengaman Sekring 1.5A.</p>
           </div>
         </div>
       `;

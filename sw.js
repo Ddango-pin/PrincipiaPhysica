@@ -1,4 +1,4 @@
-const CACHE_NAME = "principia-pwa-v1";
+const CACHE_NAME = "principia-pwa-v5";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const PRECACHE_ASSETS = [
   "./css/tantangan.css",
   "./css/sandbox.css",
   "./js/offline-api.js",
+  "./js/param-input.js",
   "./js/badges.js",
   "./js/app.js",
   "./js/latihan.js",
