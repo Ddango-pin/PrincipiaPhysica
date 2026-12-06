@@ -7,6 +7,7 @@ __pycache__/
 *.apk
 build.bat
 launcher.py
+server.py
 requirements-desktop.txt
 data/*.db
 .claude/

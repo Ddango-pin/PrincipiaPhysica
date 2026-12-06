@@ -3,7 +3,7 @@
   "outputDirectory": "static",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{fisika/**,static/data/**}"
+      "includeFiles": "{fisika/**,static/**}"
     }
   },
   "rewrites": [
